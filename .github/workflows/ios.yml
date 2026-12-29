@@ -343,39 +343,19 @@ jobs:
           assert size > 1000000, 'Watcher.pck looks truncated: %d bytes' % size
           print('Watcher.pck ok: %d bytes' % size)
           PY
-          # The Regent card-art rework is the same deal: a Harmony DLL upstream, so the
-          # replacement portraits travel as their own pack and RegentCardArt.Mount()
-          # loads it. Only textures and their .import remaps are inside; the upstream
-          # pack's res://.godot caches are dropped at build time on purpose.
-          test -f res/RegentArt.pck
-          cp res/RegentArt.pck "$APP/RegentArt.pck"
-          ls -lh "$APP/RegentArt.pck"
-          python3 - "$APP/RegentArt.pck" <<'PY'
+          # Regent Full Art: raw PNG assets are loaded through Image.LoadFromFile at runtime.
+          test -f res/RegentFullArt.pck
+          cp res/RegentFullArt.pck "$APP/RegentFullArt.pck"
+          ls -lh "$APP/RegentFullArt.pck"
+          python3 - "$APP/RegentFullArt.pck" <<'PY'
           import os, sys
           path = sys.argv[1]
           with open(path, 'rb') as f:
               head = f.read(4)
-          assert head == b'GDPC', 'RegentArt.pck is not a Godot PCK: %r' % head
+          assert head == b'GDPC', 'RegentFullArt.pck is not a Godot PCK: %r' % head
           size = os.path.getsize(path)
-          assert size > 1000000, 'RegentArt.pck looks truncated: %d bytes' % size
-          print('RegentArt.pck ok: %d bytes' % size)
-          PY
-          # The 娘化 set (RegentFemPortraits 1.0) is the second art pack, baked by
-          # tools/regent/build_regent_fem_art.py under its own res://RegentFemPortraits/
-          # namespace so both packs can sit in the bundle at once. user://regent_art.txt
-          # picks between them at startup; 'fem' is the default.
-          test -f res/RegentFemArt.pck
-          cp res/RegentFemArt.pck "$APP/RegentFemArt.pck"
-          ls -lh "$APP/RegentFemArt.pck"
-          python3 - "$APP/RegentFemArt.pck" <<'PY'
-          import os, sys
-          path = sys.argv[1]
-          with open(path, 'rb') as f:
-              head = f.read(4)
-          assert head == b'GDPC', 'RegentFemArt.pck is not a Godot PCK: %r' % head
-          size = os.path.getsize(path)
-          assert size > 1000000, 'RegentFemArt.pck looks truncated: %d bytes' % size
-          print('RegentFemArt.pck ok: %d bytes' % size)
+          assert size > 1000000, 'RegentFullArt.pck looks truncated: %d bytes' % size
+          print('RegentFullArt.pck ok: %d bytes' % size)
           PY
           if [ -d "out-ios-arm64/sts2.dylib.dSYM" ]; then
             mkdir -p "build/sts2.xcarchive/dSYMs"
@@ -458,14 +438,13 @@ jobs:
 
       - name: Sanity check IPA
         run: |
-          unzip -l build/sts2-unsigned.ipa | grep -E 'Payload/sts2.app/(sts2|sts2.pck|override.cfg|Watcher.pck|RegentArt.pck|RegentFemArt.pck|release_info.json|Frameworks/)' || true
+          unzip -l build/sts2-unsigned.ipa | grep -E 'Payload/sts2.app/(sts2|sts2.pck|override.cfg|Watcher.pck|RegentFullArt.pck|release_info.json|Frameworks/)' || true
           unzip -l build/sts2-unsigned.ipa | grep -E 'Payload/sts2.app/PlugIns/Sts2Island.appex/(Sts2Island|Info.plist)'
           test -f build/Payload/sts2.app/sts2
           test -f build/Payload/sts2.app/sts2.pck
           test -f build/Payload/sts2.app/override.cfg
           test -f build/Payload/sts2.app/Watcher.pck
-          test -f build/Payload/sts2.app/RegentArt.pck
-          test -f build/Payload/sts2.app/RegentFemArt.pck
+          test -f build/Payload/sts2.app/RegentFullArt.pck
           test -f build/Payload/sts2.app/release_info.json
           test -f build/Payload/sts2.app/PlugIns/Sts2Island.appex/Sts2Island
           du -sh build/Payload/sts2.app

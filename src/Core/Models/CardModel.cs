@@ -187,7 +187,9 @@ public abstract class CardModel : AbstractModel
 
 	public bool HasBetaPortrait => ResourceLoader.Exists(BetaPortraitPngPath);
 
-	public Texture2D Portrait => PreloadManager.Cache.GetOrLoadTexture2D(PortraitPath);
+	public Texture2D Portrait => RegentCardArt.TryGetTexture(GetType(), out Texture2D replacement)
+		? replacement
+		: PreloadManager.Cache.GetOrLoadTexture2D(PortraitPath);
 
 	/// <summary>
 	/// Used by the card inspect screen. It uses the non-packed standalone PNG, not a .sprites/ path, fallback to the atlas
@@ -197,6 +199,10 @@ public abstract class CardModel : AbstractModel
 	{
 		get
 		{
+			if (RegentCardArt.TryGetTexture(GetType(), out Texture2D replacement))
+			{
+				return replacement;
+			}
 			if (!HasPortrait)
 			{
 				return Portrait;

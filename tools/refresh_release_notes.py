@@ -67,8 +67,7 @@ def member_sizes(ipa: Path) -> dict[str, int]:
         "appex_plist": "Payload/sts2.app/PlugIns/Sts2Island.appex/Info.plist",
         "pck": "Payload/sts2.app/sts2.pck",
         "watcher": "Payload/sts2.app/Watcher.pck",
-        "regent_art": "Payload/sts2.app/RegentArt.pck",
-        "regent_fem": "Payload/sts2.app/RegentFemArt.pck",
+        "regent_fullart": "Payload/sts2.app/RegentFullArt.pck",
         "release_info": "Payload/sts2.app/release_info.json",
         "plist": "Payload/sts2.app/Info.plist",
     }
@@ -104,8 +103,7 @@ INSTALL_STRUCT = [
     (r"^(Payload/sts2\.app/PlugIns/Sts2Island\.appex/Info\.plist\s+)([\d,]+)(\s)", "SIZE_APPEX_PLIST"),
     (r"^(Payload/sts2\.app/sts2\.pck\s+)([\d,]+)(\s)", "SIZE_PCK"),
     (r"^(Payload/sts2\.app/Watcher\.pck\s+)([\d,]+)(\s)", "SIZE_WATCHER"),
-    (r"^(Payload/sts2\.app/RegentArt\.pck\s+)([\d,]+)(\s)", "SIZE_REGENT_ART"),
-    (r"^(Payload/sts2\.app/RegentFemArt\.pck\s+)([\d,]+)(\s)", "SIZE_REGENT_FEM"),
+    (r"^(Payload/sts2\.app/RegentFullArt\.pck\s+)([\d,]+)(\s)", "SIZE_REGENT_FULLART"),
     (r"^(Payload/sts2\.app/release_info\.json\s+)([\d,]+)(\s)", "SIZE_RELEASE_INFO"),
     (r"^(Payload/sts2\.app/Info\.plist\s+)([\d,]+)(\s*)$", "SIZE_PLIST"),
 ]
@@ -152,8 +150,7 @@ SIZE_KEYS = (
     ("appex_plist", "SIZE_APPEX_PLIST"),
     ("pck", "SIZE_PCK"),
     ("watcher", "SIZE_WATCHER"),
-    ("regent_art", "SIZE_REGENT_ART"),
-    ("regent_fem", "SIZE_REGENT_FEM"),
+    ("regent_fullart", "SIZE_REGENT_FULLART"),
     ("release_info", "SIZE_RELEASE_INFO"),
     ("plist", "SIZE_PLIST"),
 )

@@ -34,17 +34,16 @@ Payload/sts2.app/PlugIns/Sts2Island.appex/Sts2Island        242,688   灵动岛 
 Payload/sts2.app/PlugIns/Sts2Island.appex/Info.plist          1,132   com.placeholder.sts2.island
 Payload/sts2.app/sts2.pck                             2,149,457,068   全部游戏资源（含 13 个 FMOD bank）
 Payload/sts2.app/Watcher.pck                             18,610,100   Watcher 角色资源
-Payload/sts2.app/RegentArt.pck                           34,585,560   Regent 动漫立绘
-Payload/sts2.app/RegentFemArt.pck                        62,555,600   Regent 女性立绘
+Payload/sts2.app/RegentFullArt.pck                       {{SIZE_REGENT_FULLART}}   Regent Full Art（93 张卡图）
 Payload/sts2.app/release_info.json                              167   构建溯源（版本 / commit / 构建时间）
 Payload/sts2.app/Info.plist                                   1,639
 ```
 
-`Watcher.pck` / `RegentArt.pck` / `RegentFemArt.pck` 三个内容包由 CI 从仓库的 `res/`
+`Watcher.pck` / `RegentFullArt.pck` 两个内容包由 CI 从仓库的 `res/`
 目录拷进 bundle（`ios.yml` 的 Copy the baked content packs 步骤），`release_info.json`
 由同一 workflow 现场写；`Sts2Island.appex` 是 `tools/build_island_extension.py`
 用 swiftc 手工组出来的。这些都不在 `sts2.pck` 里，缺任何一个都不会启动失败，但对应
-内容会消失（Watcher 角色、Regent 立绘、灵动岛、Mod 溯源）。
+内容会消失（Watcher 角色、Regent Full Art 立绘、灵动岛、Mod 溯源）。
 
 三个原生库都在 `LC_LOAD_DYLIB` 里，全部必须签通：
 

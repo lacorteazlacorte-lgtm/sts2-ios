@@ -186,20 +186,11 @@ fmod 还有一层只在 PCK 里才会犯的坑：游戏原版 `addons/fmod/fmod.
 `addons/fmod/fmod.gdextension` 覆盖进 PCK；CI 的 `Verify PCK present` 步骤会读回这一条，
 只要里面还出现 `.xcframework` 就直接 `exit 1`。
 
-### 2.8 卡图替换：两套 Regent 立绘，启动时选一套
-储君（Regent）的卡图有两条上游 mod，都是 Harmony DLL，AOT 里跑不了，所以由工具把美术从它们的 PCK 里抽出来重新烤成两个独立包，跟着 App 一起发：
+### 2.8 Regent Full Art 卡图替换
 
-| 包 | 上游 mod | 卡数 | 包内命名空间 | 重烤工具 |
-|---|---|---|---|---|
-| `res/RegentArt.pck` | RegentCardsAnimeRework 1.0（动漫风） | 94 | `res://generated/assets/card_art/` | `tools/regent/build_regent_art.py` |
-| `res/RegentFemArt.pck` | RegentFemPortraits 1.0（娘化，Regent 760） | 60 | `res://RegentFemPortraits/card_portraits/` | `tools/regent/build_regent_fem_art.py` |
+Regent 的 93 张全幅卡图由 `res/RegentFullArt.pck` 提供，包含 88 张角色卡及 5 张辅助卡图。资源使用独立的 `res://RegentFullArt/card_portraits/regent/` 命名空间；`RegentCardArt.cs` 在启动早期挂载 PCK，并按卡牌 CLR 全名查询 `RegentFullArtCardArtTable.cs`。PNG 在运行时解码为 `ImageTexture` 并缓存，不依赖编辑器生成的 `.import/.ctex` 文件。
 
-两个包各自的 `res://` 命名空间不重叠，所以能同时躺在 bundle 里；`src/Core/Modding/RegentCardArt.cs` 在 `OneTimeInitialization.ExecuteVeryEarly` 里一次挂载，`CardModel.PortraitPath` 按 CLR 全名查当前那套的表，没覆盖到的卡继续用原版图集精灵。
-
-切换靠 `user://regent_art.txt`（iOS 上就是 App 的「文稿」目录，用「文件」App 可改）。第一行 `fem`（默认）或 `anime`，改完重启生效；文件不存在、内容不认识、或者对应的包没打进 bundle，都会退回默认那套。
-
-上游包里那两份 `res://.godot/uid_cache.bin` / `global_script_class_cache.cfg` 必须在烤包时丢掉——挂载带它们的包会让引擎从包里重读 UID 缓存，把本体的 `uid://` 引用全部盖掉。
-
+重新生成资源包：`python tools/regent/build_regent_full_art.py --source assets/regent_full_art --godot <Godot 4.5.1 可执行文件>`。构建时会检查 93 张 PNG 对应的卡牌 C# 源文件是否存在。Anime 和 Fem 两套旧资源已移除。
 ### 2.9 手机上的发热与帧率：一次性的省电档
 
 抓日志看到的现象是这台机器在 120 Hz 屏上跑满帧、机身发烫。原因不在 C# 每帧逻辑（全工程的 `_Process` 方法体都扫过，最长的 1.5 KB，`_PhysicsProcess` 一个都没有），而在**渲染带宽**，且历史构建从来没动过 steady-state 帧循环。三处改动：

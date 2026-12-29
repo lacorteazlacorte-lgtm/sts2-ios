@@ -132,7 +132,7 @@ with open(path, "w", encoding="utf-8") as fh:
     fh.write("\n")
 PY
 
-for pck in Watcher.pck RegentArt.pck RegentFemArt.pck; do
+for pck in Watcher.pck RegentFullArt.pck; do
     if [ -f "$HERE/res/$pck" ]; then
         cp "$HERE/res/$pck" "$APP/$pck"
     fi

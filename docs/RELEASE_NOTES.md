@@ -34,8 +34,7 @@ Payload/sts2.app/PlugIns/Sts2Island.appex/Sts2Island     {{SIZE_APPEX}}   灵动
 Payload/sts2.app/PlugIns/Sts2Island.appex/Info.plist     {{SIZE_APPEX_PLIST}}   com.placeholder.sts2.island
 Payload/sts2.app/sts2.pck                {{SIZE_PCK}}   全部游戏资源（含 13 个 FMOD bank）
 Payload/sts2.app/Watcher.pck                             {{SIZE_WATCHER}}   Watcher 角色资源
-Payload/sts2.app/RegentArt.pck                           {{SIZE_REGENT_ART}}   Regent 动漫立绘
-Payload/sts2.app/RegentFemArt.pck                        {{SIZE_REGENT_FEM}}   Regent 女性立绘
+Payload/sts2.app/RegentFullArt.pck                       {{SIZE_REGENT_FULLART}}   Regent Full Art（93 张卡图）
 Payload/sts2.app/release_info.json                       {{SIZE_RELEASE_INFO}}   构建溯源
 Payload/sts2.app/Info.plist                              {{SIZE_PLIST}}
 ```
@@ -207,9 +206,9 @@ Sts2IslandWidget       →  UIImage(data:) → 圆形 Image
 - 竖版立绘（如 `SovereignBlade_Ancient` 884×1244）不再被 `cover` 裁掉一半，按 `keep aspect centered` 摆。
 - 启动日志里会打一行 `[Display] model=... screen=1320x2868 ... safeInsetsPx=l... t... r... b... refresh=120Hz form=Phone`，灵岛安全区就是靠它换算的。
 
-### Regent 立绘两套
+### Regent Full Art
 
-`RegentArt.pck`（动漫集）与 `RegentFemArt.pck`（女性集）都在包内，`user://regent_art.txt` 首行写 `anime` 或 `fem` 切换，默认 `fem`。两套包互不干扰，缺一套就回退到另一套，都没有则用原版图集。
+`RegentFullArt.pck` 内含 93 张 Regent Full Art PNG（88 张卡牌及 5 张辅助卡图）。启动时挂载并按卡牌类型匹配；缺少对应图片时使用原版图集。
 
 ## 安装（按手头条件选一条）
 
