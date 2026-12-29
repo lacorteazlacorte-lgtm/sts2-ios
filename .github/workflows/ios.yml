@@ -69,7 +69,7 @@ jobs:
           # The iOS pack is 2.15 GB, just past GitHub's 2 GiB per-asset cap, so the
           # release carries it deflated. Godot's pack is highly compressible because
           # the ASTC/ETC2 blocks and the font data dominate it.
-          URL="https://github.com/${{ github.repository }}/releases/download/${PCK_TAG}/${PCK_ASSET}"
+          URL="https://github.com/HDZ123321/sts2-ios/releases/download/${PCK_TAG}/${PCK_ASSET}"
           echo "downloading $URL"
           curl -fL --retry 5 --retry-delay 5 --retry-all-errors \
                -o "$PCK_ASSET" "$URL"
@@ -84,7 +84,7 @@ jobs:
             echo "xcframeworks already in checkout, skipping download"
             exit 0
           fi
-          URL="https://github.com/${{ github.repository }}/releases/download/${FW_TAG}/${FW_ASSET}"
+          URL="https://github.com/HDZ123321/sts2-ios/releases/download/${FW_TAG}/${FW_ASSET}"
           echo "downloading $URL"
           curl -fL --retry 5 --retry-delay 5 --retry-all-errors \
                -o "$FW_ASSET" "$URL"
@@ -343,20 +343,9 @@ jobs:
           assert size > 1000000, 'Watcher.pck looks truncated: %d bytes' % size
           print('Watcher.pck ok: %d bytes' % size)
           PY
-          # Regent Full Art: raw PNG assets are loaded through Image.LoadFromFile at runtime.
-          test -f res/RegentFullArt.pck
-          cp res/RegentFullArt.pck "$APP/RegentFullArt.pck"
-          ls -lh "$APP/RegentFullArt.pck"
-          python3 - "$APP/RegentFullArt.pck" <<'PY'
-          import os, sys
-          path = sys.argv[1]
-          with open(path, 'rb') as f:
-              head = f.read(4)
-          assert head == b'GDPC', 'RegentFullArt.pck is not a Godot PCK: %r' % head
-          size = os.path.getsize(path)
-          assert size > 1000000, 'RegentFullArt.pck looks truncated: %d bytes' % size
-          print('RegentFullArt.pck ok: %d bytes' % size)
-          PY
+          # Regent Full Art is intentionally NOT baked into the IPA. The C# loader
+          # detects the PCK mounted by ModManager from Documents/mods/regent_full_art.
+          # Users can add/remove/update the art pack without rebuilding the app.
           if [ -d "out-ios-arm64/sts2.dylib.dSYM" ]; then
             mkdir -p "build/sts2.xcarchive/dSYMs"
             cp -R "out-ios-arm64/sts2.dylib.dSYM" "build/sts2.xcarchive/dSYMs/"
@@ -438,13 +427,12 @@ jobs:
 
       - name: Sanity check IPA
         run: |
-          unzip -l build/sts2-unsigned.ipa | grep -E 'Payload/sts2.app/(sts2|sts2.pck|override.cfg|Watcher.pck|RegentFullArt.pck|release_info.json|Frameworks/)' || true
+          unzip -l build/sts2-unsigned.ipa | grep -E 'Payload/sts2.app/(sts2|sts2.pck|override.cfg|Watcher.pck|release_info.json|Frameworks/)' || true
           unzip -l build/sts2-unsigned.ipa | grep -E 'Payload/sts2.app/PlugIns/Sts2Island.appex/(Sts2Island|Info.plist)'
           test -f build/Payload/sts2.app/sts2
           test -f build/Payload/sts2.app/sts2.pck
           test -f build/Payload/sts2.app/override.cfg
           test -f build/Payload/sts2.app/Watcher.pck
-          test -f build/Payload/sts2.app/RegentFullArt.pck
           test -f build/Payload/sts2.app/release_info.json
           test -f build/Payload/sts2.app/PlugIns/Sts2Island.appex/Sts2Island
           du -sh build/Payload/sts2.app
