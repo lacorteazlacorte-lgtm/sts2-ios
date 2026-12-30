@@ -127,16 +127,13 @@ public static class RegentCardArt
 			texture = cached;
 			return true;
 		}
-		Godot.Image image = Godot.Image.LoadFromFile(path);
-		if (image == null || image.IsEmpty())
+		// The replacement paths are Godot resource paths (res://...), not native
+		// filesystem paths. Image.LoadFromFile cannot resolve res:// inside a PCK.
+		// Load the Texture2D through ResourceLoader after the selected pack is mounted.
+		texture = ResourceLoader.Load<Texture2D>(path);
+		if (texture == null || !GodotObject.IsInstanceValid(texture))
 		{
-			Log.Warn("[RegentCardArt] could not decode " + path);
-			return false;
-		}
-		image.GenerateMipmaps();
-		texture = ImageTexture.CreateFromImage(image);
-		if (texture == null)
-		{
+			Log.Warn("[RegentCardArt] could not load replacement texture: " + path);
 			return false;
 		}
 		_textureCache[path] = texture;
