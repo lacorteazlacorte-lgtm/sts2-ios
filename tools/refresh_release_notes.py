@@ -103,7 +103,7 @@ INSTALL_STRUCT = [
     (r"^(Payload/sts2\.app/PlugIns/Sts2Island\.appex/Info\.plist\s+)([\d,]+)(\s)", "SIZE_APPEX_PLIST"),
     (r"^(Payload/sts2\.app/sts2\.pck\s+)([\d,]+)(\s)", "SIZE_PCK"),
     (r"^(Payload/sts2\.app/Watcher\.pck\s+)([\d,]+)(\s)", "SIZE_WATCHER"),
-    (r"^(Payload/sts2\.app/RegentFullArt\.pck\s+)([\d,]+)(\s)", "SIZE_REGENT_FULLART"),
+    (r"^(Payload/sts2\.app/RegentFullArt\.pck\s+)([\d,]+|\{\{SIZE_REGENT_FULLART\}\})(\s)", "SIZE_REGENT_FULLART"),
     (r"^(Payload/sts2\.app/release_info\.json\s+)([\d,]+)(\s)", "SIZE_RELEASE_INFO"),
     (r"^(Payload/sts2\.app/Info\.plist\s+)([\d,]+)(\s*)$", "SIZE_PLIST"),
 ]
