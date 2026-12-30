@@ -327,6 +327,8 @@ public abstract class NMerchantSlot : Control
 		_hitbox.Connect(Control.SignalName.MouseExited, Callable.From(OnUnfocus));
 		_hitbox.Connect(NClickableControl.SignalName.MousePressed, Callable.From<InputEvent>(OnMousePressed));
 		_hitbox.Connect(NClickableControl.SignalName.MouseReleased, Callable.From<InputEvent>(OnMouseReleased));
+		// Touch purchases use the validated click signal, not the raw emulated mouse release.
+		_hitbox.Connect(NClickableControl.SignalName.Released, Callable.From<NClickableControl>(OnTouchReleased));
 		_costLabel = GetNode<MegaLabel>("%CostLabel");
 	}
 
@@ -369,27 +371,45 @@ public abstract class NMerchantSlot : Control
 
 	private void OnMouseReleased(InputEvent inputEvent)
 	{
-		if (!_ignoreMouseRelease && inputEvent is InputEventMouseButton inputEventMouseButton)
+		if (_ignoreMouseRelease || inputEvent is not InputEventMouseButton mouseButton)
 		{
-			if (inputEventMouseButton.ButtonIndex == MouseButton.Left)
-			{
-				// On touch devices, purchase on the first tap instead of using a
-				// preview-first interaction that required a second tap.
-				if (MegaCrit.Sts2.Core.Helpers.MobileDevice.IsTouchOnly && _mobilePreviewSlot != null && GodotObject.IsInstanceValid(_mobilePreviewSlot) && _mobilePreviewSlot != this)
-				{
-					_mobilePreviewSlot._hitbox.ForceClearTouchFocus();
-					_mobilePreviewSlot.OnUnfocus();
-				}
-				_hitbox.KeepTouchFocusOnRelease = false;
-				_mobilePreviewSlot = null;
-				MegaCrit.Sts2.Core.Helpers.MobileHaptics.Light();
-				TaskHelper.RunSafely(OnSelected());
-			}
-			else
-			{
-				OnPreview();
-			}
+			return;
 		}
+
+		// On touch-only devices, the raw emulated mouse release is not the purchase
+		// signal. NClickableControl.Released fires only after its press/release,
+		// hit-test and drag checks have all succeeded.
+		if (MegaCrit.Sts2.Core.Helpers.MobileDevice.IsTouchOnly && mouseButton.ButtonIndex == MouseButton.Left)
+		{
+			return;
+		}
+
+		if (mouseButton.ButtonIndex == MouseButton.Left)
+		{
+			TaskHelper.RunSafely(OnSelected());
+		}
+		else
+		{
+			OnPreview();
+		}
+	}
+
+	private void OnTouchReleased(NClickableControl hitbox)
+	{
+		if (!MegaCrit.Sts2.Core.Helpers.MobileDevice.IsTouchOnly || hitbox != _hitbox || _ignoreMouseRelease)
+		{
+			return;
+		}
+
+		if (_mobilePreviewSlot != null && GodotObject.IsInstanceValid(_mobilePreviewSlot) && _mobilePreviewSlot != this)
+		{
+			_mobilePreviewSlot._hitbox.ForceClearTouchFocus();
+			_mobilePreviewSlot.OnUnfocus();
+		}
+		_hitbox.KeepTouchFocusOnRelease = false;
+		_mobilePreviewSlot = null;
+		MegaCrit.Sts2.Core.Helpers.MobileHaptics.Light();
+		TaskHelper.RunSafely(OnSelected());
 	}
 
 	private void OnFocus()
