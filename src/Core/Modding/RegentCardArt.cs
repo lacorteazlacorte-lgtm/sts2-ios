@@ -7,72 +7,104 @@ using MegaCrit.Sts2.Core.Logging;
 namespace MegaCrit.Sts2.Core.Modding;
 
 /// <summary>
-/// Loads the Regent Full Art portrait pack. The pack contains raw PNGs so it does not depend on
-/// editor-generated .import/.ctex files; textures are created from the PNG bytes and cached here.
+/// Selects optional Regent card portraits through RegentArt.txt beside the executable.
+/// Missing/invalid selector keeps the game's original portraits.
 /// </summary>
 public static class RegentCardArt
 {
-	public const string FullArtPackFileName = "RegentFullArt.pck";
-
+	public const string SelectorFileName = "RegentArt.txt";
 	private static bool _mountAttempted;
-	private static bool _fullArtMounted;
+	private static string _activeSetName = "original";
+	private static bool _activeSetMounted;
 	private static readonly Dictionary<string, Texture2D> _textureCache = new Dictionary<string, Texture2D>();
 
-	public static bool IsMounted => _fullArtMounted;
-	public static string ActiveSetName => "fullart";
-	public static int ActiveCount => RegentFullArtCardArtTable.Count;
+	public static bool IsMounted => _activeSetMounted;
+	public static string ActiveSetName => _activeSetName;
+	public static int ActiveCount => _activeSetName switch
+	{
+		"anime" => RegentCardArtTable.Count,
+		"fem" => RegentFemCardArtTable.Count,
+		"fullart" => RegentFullArtCardArtTable.Count,
+		_ => 0
+	};
 
-	/// <summary>Mounts the baked Full Art pack. Safe to call more than once.</summary>
+	/// <summary>Reads the optional selector and mounts only the selected Regent art pack.</summary>
 	public static bool Mount()
 	{
 		if (_mountAttempted)
 		{
-			return IsMounted;
+			return _activeSetMounted;
 		}
 		_mountAttempted = true;
-		string path = Path.Combine(Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".", FullArtPackFileName);
-		if (!Godot.FileAccess.FileExists(path))
+		string directory = Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".";
+		string selectorPath = Path.Combine(directory, SelectorFileName);
+		if (!Godot.FileAccess.FileExists(selectorPath))
 		{
-			Log.Warn("[RegentCardArt] " + FullArtPackFileName + " is not beside the executable (" + path + ")");
+			Log.Info("[RegentCardArt] no selector found; using original Regent portraits");
 			return false;
 		}
-		_fullArtMounted = ProjectSettings.LoadResourcePack(path);
-		if (!_fullArtMounted)
+		string selected;
+		try
 		{
-			Log.Error("[RegentCardArt] Godot refused to mount " + path);
+			selected = Godot.FileAccess.GetFileAsString(selectorPath).Trim().ToLowerInvariant();
+		}
+		catch (Exception ex)
+		{
+			Log.Warn("[RegentCardArt] could not read selector: " + ex.Message);
 			return false;
 		}
-		Log.Info("[RegentCardArt] mounted Full Art with " + ActiveCount + " replacement portraits");
+		if (selected != "anime" && selected != "fem" && selected != "fullart")
+		{
+			Log.Warn("[RegentCardArt] unknown selector '" + selected + "'; using original Regent portraits");
+			return false;
+		}
+		string packName = selected switch
+		{
+			"anime" => "RegentArt.pck",
+			"fem" => "RegentFemArt.pck",
+			_ => "RegentFullArt.pck"
+		};
+		string packPath = Path.Combine(directory, packName);
+		if (!Godot.FileAccess.FileExists(packPath))
+		{
+			Log.Warn("[RegentCardArt] selected pack is missing: " + packPath);
+			return false;
+		}
+		if (!ProjectSettings.LoadResourcePack(packPath))
+		{
+			Log.Error("[RegentCardArt] Godot refused to mount " + packPath);
+			return false;
+		}
+		_activeSetName = selected;
+		_activeSetMounted = true;
+		Log.Info("[RegentCardArt] mounted " + selected + " Regent art (" + ActiveCount + " mapped portraits)");
 		return true;
 	}
 
-	public static bool HasReplacement(Type cardType)
-	{
-		return TryGetPath(cardType, out _);
-	}
+	public static bool HasReplacement(Type cardType) => TryGetPath(cardType, out _);
 
-	/// <summary>Returns the res:// path for a card's Full Art PNG when present.</summary>
 	public static bool TryGetPath(Type cardType, out string path)
 	{
 		path = string.Empty;
-		if (!IsMounted || cardType == null)
+		if (!_activeSetMounted || cardType == null)
 		{
 			return false;
 		}
 		string fullName = cardType.FullName;
-		if (fullName == null || !RegentFullArtCardArtTable.TryGet(fullName, out string candidate))
+		if (fullName == null)
 		{
 			return false;
 		}
-		if (!Godot.FileAccess.FileExists(candidate))
+		bool found = _activeSetName switch
 		{
-			return false;
-		}
-		path = candidate;
-		return true;
+			"anime" => RegentCardArtTable.TryGet(fullName, out path),
+			"fem" => RegentFemCardArtTable.TryGet(fullName, out path),
+			"fullart" => RegentFullArtCardArtTable.TryGet(fullName, out path),
+			_ => false
+		};
+		return found && Godot.FileAccess.FileExists(path);
 	}
 
-	/// <summary>Loads and caches a Full Art PNG as an ImageTexture.</summary>
 	public static bool TryGetTexture(Type cardType, out Texture2D texture)
 	{
 		texture = null;
