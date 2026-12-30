@@ -392,7 +392,7 @@ public abstract class NCardHolder : Control
 
 	protected virtual void OnMouseReleased(InputEvent inputEvent)
 	{
-		if (CardNode == null || !_isHovered || _currentPressedAction == null)
+		if (CardNode == null || _currentPressedAction == null)
 		{
 			return;
 		}
