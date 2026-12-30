@@ -373,24 +373,15 @@ public abstract class NMerchantSlot : Control
 		{
 			if (inputEventMouseButton.ButtonIndex == MouseButton.Left)
 			{
-				if (MegaCrit.Sts2.Core.Helpers.MobileDevice.IsTouchOnly && _mobilePreviewSlot != this)
+				// On touch devices, purchase on the first tap instead of using a
+				// preview-first interaction that required a second tap.
+				if (MegaCrit.Sts2.Core.Helpers.MobileDevice.IsTouchOnly && _mobilePreviewSlot != null && GodotObject.IsInstanceValid(_mobilePreviewSlot) && _mobilePreviewSlot != this)
 				{
-					if (_mobilePreviewSlot != null && GodotObject.IsInstanceValid(_mobilePreviewSlot))
-					{
-						_mobilePreviewSlot._hitbox.ForceClearTouchFocus();
-						_mobilePreviewSlot.OnUnfocus();
-					}
-					_mobilePreviewSlot = this;
-					_hitbox.KeepTouchFocusOnRelease = true;
-					OnFocus();
-					MegaCrit.Sts2.Core.Helpers.MobileHaptics.Selection();
-					return;
+					_mobilePreviewSlot._hitbox.ForceClearTouchFocus();
+					_mobilePreviewSlot.OnUnfocus();
 				}
 				_hitbox.KeepTouchFocusOnRelease = false;
-				if (_mobilePreviewSlot == this)
-				{
-					_mobilePreviewSlot = null;
-				}
+				_mobilePreviewSlot = null;
 				MegaCrit.Sts2.Core.Helpers.MobileHaptics.Light();
 				TaskHelper.RunSafely(OnSelected());
 			}
