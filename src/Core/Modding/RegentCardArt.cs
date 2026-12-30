@@ -80,7 +80,8 @@ public static class RegentCardArt
 			Log.Warn("[RegentCardArt] selected pack is missing: " + packPath);
 			return false;
 		}
-		if (!ProjectSettings.LoadResourcePack(packPath))
+		// The replacement PCK deliberately reuses the game's res:// paths. Allow it to override the base PCK.
+		if (!ProjectSettings.LoadResourcePack(packPath, replaceFiles: true))
 		{
 			Log.Error("[RegentCardArt] Godot refused to mount " + packPath);
 			return false;
