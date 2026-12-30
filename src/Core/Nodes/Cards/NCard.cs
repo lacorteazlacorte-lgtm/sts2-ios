@@ -1344,6 +1344,11 @@ public class NCard : Control, IPoolable
 		if (Model != null)
 		{
 			Texture2D portrait = Model.Portrait;
+			// Apply the selected Regent portrait pack; previously only layout was changed.
+			if (RegentCardArt.TryGetTexture(Model.GetType(), out Texture2D replacementPortrait))
+			{
+				portrait = replacementPortrait;
+			}
 			if (Model.Rarity != CardRarity.Ancient)
 			{
 				_portrait.Texture = portrait;
