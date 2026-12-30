@@ -5,16 +5,16 @@
 | 项目 | 值 |
 |---|---|
 | 文件名 | `sts2-unsigned.ipa` |
-| 大小 | 1,360,746,920 字节（约 1298 MiB） |
-| SHA256 | `b62501e33e5fba1b4228948e76efb15371ad85f78a660038d36fd28224d27adc` |
-| MD5 | `922e0346f4abdae26c7290e76857bf4d` |
+| 大小 | 1,360,746,936 字节（约 1298 MiB） |
+| SHA256 | `c3c6b85674f091f8e312e8818096975c7cd66e4416627dd7b0868e7188d00473` |
+| MD5 | `c6a75eca3d4de0480fd0460848ded0dd` |
 | Bundle ID | `com.placeholder.sts2` |
 | 最低系统 | iOS 14.0（灵动岛要 16.1+） |
 | 架构 | arm64（真机，模拟器不支持） |
 | 签名 | **未签名**，需要自己签 |
 | 游戏版本 | 0.113.1 |
-| 源码 commit | `43f8cb311033ab4fffad94392ee5960bdfcf4a47` |
-| 构建 | GitHub Actions run `52636971531`（macos-15） |
+| 源码 commit | `19e4e11cfe9d770d900d21a8cfbd435181c0971b` |
+| 构建 | GitHub Actions run `52819036954`（macos-15） |
 | 下载 | https://github.com/HDZ123321/sts2-ios/releases/download/v0.113.1-ios/sts2-unsigned.ipa |
 
 > 上面这几行与 release `v0.113.1-ios` 的资产逐字节一致；CI 每次构建后会跑
@@ -35,7 +35,7 @@ Payload/sts2.app/PlugIns/Sts2Island.appex/Info.plist          1,132   com.placeh
 Payload/sts2.app/sts2.pck                             2,149,457,068   全部游戏资源（含 13 个 FMOD bank）
 Payload/sts2.app/Watcher.pck                             18,610,100   Watcher 角色资源
 Payload/sts2.app/RegentFullArt.pck                       {{SIZE_REGENT_FULLART}}   Regent Full Art（93 张卡图）
-Payload/sts2.app/release_info.json                              167   构建溯源（版本 / commit / 构建时间）
+Payload/sts2.app/release_info.json                              189   构建溯源（版本 / commit / 构建时间）
 Payload/sts2.app/Info.plist                                   1,639
 ```
 
