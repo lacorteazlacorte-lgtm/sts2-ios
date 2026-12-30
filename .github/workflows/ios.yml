@@ -343,20 +343,22 @@ jobs:
           assert size > 1000000, 'Watcher.pck looks truncated: %d bytes' % size
           print('Watcher.pck ok: %d bytes' % size)
           PY
-          # Regent Full Art: raw PNG assets are loaded through Image.LoadFromFile at runtime.
-          test -f res/RegentFullArt.pck
-          cp res/RegentFullArt.pck "$APP/RegentFullArt.pck"
-          ls -lh "$APP/RegentFullArt.pck"
-          python3 - "$APP/RegentFullArt.pck" <<'PY'
+          # Optional Regent portrait packs selected by RegentArt.txt at runtime.
+          for pack in RegentArt.pck RegentFemArt.pck RegentFullArt.pck; do
+            test -f "res/$pack"
+            cp "res/$pack" "$APP/$pack"
+            ls -lh "$APP/$pack"
+            python3 - "$APP/$pack" <<'PY'
           import os, sys
           path = sys.argv[1]
           with open(path, 'rb') as f:
               head = f.read(4)
-          assert head == b'GDPC', 'RegentFullArt.pck is not a Godot PCK: %r' % head
+          assert head == b'GDPC', '%s is not a Godot PCK: %r' % (path, head)
           size = os.path.getsize(path)
-          assert size > 1000000, 'RegentFullArt.pck looks truncated: %d bytes' % size
-          print('RegentFullArt.pck ok: %d bytes' % size)
+          assert size > 1000000, '%s looks truncated: %d bytes' % (path, size)
+          print('%s ok: %d bytes' % (os.path.basename(path), size))
           PY
+          done
           if [ -d "out-ios-arm64/sts2.dylib.dSYM" ]; then
             mkdir -p "build/sts2.xcarchive/dSYMs"
             cp -R "out-ios-arm64/sts2.dylib.dSYM" "build/sts2.xcarchive/dSYMs/"
@@ -438,12 +440,14 @@ jobs:
 
       - name: Sanity check IPA
         run: |
-          unzip -l build/sts2-unsigned.ipa | grep -E 'Payload/sts2.app/(sts2|sts2.pck|override.cfg|Watcher.pck|RegentFullArt.pck|release_info.json|Frameworks/)' || true
+          unzip -l build/sts2-unsigned.ipa | grep -E 'Payload/sts2.app/(sts2|sts2.pck|override.cfg|Watcher.pck|RegentArt.pck|RegentFemArt.pck|RegentFullArt.pck|release_info.json|Frameworks/)' || true
           unzip -l build/sts2-unsigned.ipa | grep -E 'Payload/sts2.app/PlugIns/Sts2Island.appex/(Sts2Island|Info.plist)'
           test -f build/Payload/sts2.app/sts2
           test -f build/Payload/sts2.app/sts2.pck
           test -f build/Payload/sts2.app/override.cfg
           test -f build/Payload/sts2.app/Watcher.pck
+          test -f build/Payload/sts2.app/RegentArt.pck
+          test -f build/Payload/sts2.app/RegentFemArt.pck
           test -f build/Payload/sts2.app/RegentFullArt.pck
           test -f build/Payload/sts2.app/release_info.json
           test -f build/Payload/sts2.app/PlugIns/Sts2Island.appex/Sts2Island
