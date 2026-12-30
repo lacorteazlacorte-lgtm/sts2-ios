@@ -69,7 +69,7 @@ jobs:
           # The iOS pack is 2.15 GB, just past GitHub's 2 GiB per-asset cap, so the
           # release carries it deflated. Godot's pack is highly compressible because
           # the ASTC/ETC2 blocks and the font data dominate it.
-          URL="https://github.com/${{ github.repository }}/releases/download/${PCK_TAG}/${PCK_ASSET}"
+          URL="https://github.com/HDZ123321/sts2-ios/releases/download/${PCK_TAG}/${PCK_ASSET}"
           echo "downloading $URL"
           curl -fL --retry 5 --retry-delay 5 --retry-all-errors \
                -o "$PCK_ASSET" "$URL"
@@ -84,7 +84,7 @@ jobs:
             echo "xcframeworks already in checkout, skipping download"
             exit 0
           fi
-          URL="https://github.com/${{ github.repository }}/releases/download/${FW_TAG}/${FW_ASSET}"
+          URL="https://github.com/HDZ123321/sts2-ios/releases/download/${FW_TAG}/${FW_ASSET}"
           echo "downloading $URL"
           curl -fL --retry 5 --retry-delay 5 --retry-all-errors \
                -o "$FW_ASSET" "$URL"
