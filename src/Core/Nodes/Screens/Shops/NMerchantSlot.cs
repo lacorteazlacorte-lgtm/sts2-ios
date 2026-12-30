@@ -369,7 +369,7 @@ public abstract class NMerchantSlot : Control
 
 	private void OnMouseReleased(InputEvent inputEvent)
 	{
-		if (_isHovered && !_ignoreMouseRelease && inputEvent is InputEventMouseButton inputEventMouseButton)
+		if (!_ignoreMouseRelease && inputEvent is InputEventMouseButton inputEventMouseButton)
 		{
 			if (inputEventMouseButton.ButtonIndex == MouseButton.Left)
 			{
