@@ -392,6 +392,20 @@ public abstract class NCardHolder : Control
 
 	protected virtual void OnMouseReleased(InputEvent inputEvent)
 	{
+		// iOS can deliver the emulated mouse release to a Control without delivering its
+		// matching press to that same Control (for example after a touch-target/focus
+		// transition). A tap is still a complete activation on touch devices, so recover
+		// that orphaned left release instead of silently requiring the player to tap again.
+		if (inputEvent is InputEventMouseButton touchRelease
+			&& MobileDevice.IsTouchOnly
+			&& touchRelease.ButtonIndex == MouseButton.Left
+			&& _currentPressedAction == null
+			&& CardNode != null
+			&& _isClickable)
+		{
+			EmitSignal(SignalName.Pressed, this);
+			return;
+		}
 		if (CardNode == null || _currentPressedAction == null)
 		{
 			return;
