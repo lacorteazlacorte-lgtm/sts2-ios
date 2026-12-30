@@ -109,7 +109,7 @@ public static class RegentCardArt
 		{
 			"anime" => RegentCardArtTable.TryGet(fullName, out path),
 			"fem" => RegentFemCardArtTable.TryGet(fullName, out path),
-			"fullart" => RegentFullCardArtTable.TryGet(fullName, out path),
+			"fullart" => RegentFullArtCardArtTable.TryGet(fullName, out path),
 			_ => false
 		};
 		return found && Godot.FileAccess.FileExists(path);
