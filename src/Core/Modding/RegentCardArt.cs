@@ -72,6 +72,8 @@ public static class RegentCardArt
 			"fem" => "RegentFemArt.pck",
 			_ => "RegentFullArt.pck"
 		};
+		// Art packs are bundled beside the app executable, not in Documents.
+		string directory = Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".";
 		string packPath = Path.Combine(directory, packName);
 		if (!Godot.FileAccess.FileExists(packPath))
 		{
@@ -107,7 +109,7 @@ public static class RegentCardArt
 		{
 			"anime" => RegentCardArtTable.TryGet(fullName, out path),
 			"fem" => RegentFemCardArtTable.TryGet(fullName, out path),
-			"fullart" => RegentFullArtCardArtTable.TryGet(fullName, out path),
+			"fullart" => RegentFullCardArtTable.TryGet(fullName, out path),
 			_ => false
 		};
 		return found && Godot.FileAccess.FileExists(path);
