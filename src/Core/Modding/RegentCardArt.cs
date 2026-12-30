@@ -36,8 +36,16 @@ public static class RegentCardArt
 			return _activeSetMounted;
 		}
 		_mountAttempted = true;
-		string directory = Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".";
-		string selectorPath = Path.Combine(directory, SelectorFileName);
+		// iOS app bundles are signed/read-only after installation. Read the selector
+		// from the app's shared Documents folder so it can be edited in the Files app.
+		string documentsDirectory = OS.GetSystemDir(OS.SystemDir.Documents);
+		string selectorPath = Path.Combine(documentsDirectory, SelectorFileName);
+		if (!Godot.FileAccess.FileExists(selectorPath))
+		{
+			// Keep compatibility with desktop builds and manually modified app bundles.
+			string executableDirectory = Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".";
+			selectorPath = Path.Combine(executableDirectory, SelectorFileName);
+		}
 		if (!Godot.FileAccess.FileExists(selectorPath))
 		{
 			Log.Info("[RegentCardArt] no selector found; using original Regent portraits");
