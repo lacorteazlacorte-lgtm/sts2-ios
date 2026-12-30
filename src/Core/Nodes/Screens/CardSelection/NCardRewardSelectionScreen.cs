@@ -366,18 +366,12 @@ public class NCardRewardSelectionScreen : Control, IOverlayScreen, IScreenContex
 		{
 			throw new InvalidOperationException("CardsSelected must be awaited before a card is selected!");
 		}
-		if (MegaCrit.Sts2.Core.Helpers.MobileDevice.IsTouchOnly && _mobilePreviewHolder != cardHolder)
+		// On touch devices, selecting a reward card should complete on the first tap.
+		// The old preview-first flow required a second tap and felt like a missed input.
+		if (_mobilePreviewHolder != null && GodotObject.IsInstanceValid(_mobilePreviewHolder) && _mobilePreviewHolder != cardHolder)
 		{
-			if (_mobilePreviewHolder != null && GodotObject.IsInstanceValid(_mobilePreviewHolder))
-			{
-				_mobilePreviewHolder.Hitbox.ForceClearTouchFocus();
-				_mobilePreviewHolder.Scale = _mobilePreviewHolder.SmallScale;
-			}
-			_mobilePreviewHolder = cardHolder;
-			cardHolder.Hitbox.KeepTouchFocusOnRelease = true;
-			cardHolder.Scale = Vector2.One * 0.95f;
-			MegaCrit.Sts2.Core.Helpers.MobileHaptics.Selection();
-			return;
+			_mobilePreviewHolder.Hitbox.ForceClearTouchFocus();
+			_mobilePreviewHolder.Scale = _mobilePreviewHolder.SmallScale;
 		}
 		cardHolder.Hitbox.KeepTouchFocusOnRelease = false;
 		_mobilePreviewHolder = null;
