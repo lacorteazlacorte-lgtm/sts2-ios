@@ -787,6 +787,7 @@ public class NGame : Control
 	private async Task GameStartup()
 	{
 		Log.Info($"[Startup] cmdline='{string.Join(" ", OS.GetCmdlineArgs())}' perf={Perf.Enabled} release={IsReleaseGame()}");
+		RegentCardArt.Mount();
 		await OneTimeInitialization.ExecuteVeryEarly();
 		Perf.Mark("very early");
 		Node child = NDevConsole.Create();
