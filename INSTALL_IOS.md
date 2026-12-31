@@ -5,16 +5,16 @@
 | 项目 | 值 |
 |---|---|
 | 文件名 | `sts2-unsigned.ipa` |
-| 大小 | 1,543,466,105 字节（约 1472 MiB） |
-| SHA256 | `875bf10227103bd97e467e0ac5875930f2753259ef081b626d9e7683ee129dec` |
-| MD5 | `b23ad66c1d4c8622ab947d175ae2fbc4` |
+| 大小 | 1,543,465,186 字节（约 1472 MiB） |
+| SHA256 | `a520cd3bace6673906e96441ad4dc7537ca6cdac40203e1789903a055b94d2ab` |
+| MD5 | `59000942910fa68966f3a6965d2cd79b` |
 | Bundle ID | `com.placeholder.sts2` |
 | 最低系统 | iOS 14.0（灵动岛要 16.1+） |
 | 架构 | arm64（真机，模拟器不支持） |
 | 签名 | **未签名**，需要自己签 |
 | 游戏版本 | 0.113.1 |
-| 源码 commit | `0c799f3e885d6dd32f3cc04ca31231ec25600936` |
-| 构建 | GitHub Actions run `52857786218`（macos-15） |
+| 源码 commit | `c6c11bb447842ad71fabb95e62e20ccfc1ed85b9` |
+| 构建 | GitHub Actions run `52870636269`（macos-15） |
 | 下载 | https://github.com/HDZ123321/sts2-ios/releases/download/v0.113.1-ios/sts2-unsigned.ipa |
 
 > 上面这几行与 release `v0.113.1-ios` 的资产逐字节一致；CI 每次构建后会跑
